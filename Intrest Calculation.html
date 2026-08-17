@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sangeeth Solutions</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#172033}
+header{height:60px;background:#1565c0;color:#fff;display:flex;align-items:center;padding:0 12px;position:sticky;top:0;z-index:20}
+#menuBtn{font-size:28px;background:none;border:0;color:#fff;width:45px;height:45px;cursor:pointer}
+#title{font-size:19px;margin-left:5px}
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90}.show{display:block!important}
+#drawer{position:fixed;left:-300px;top:0;width:290px;height:100vh;background:#fff;z-index:100;transition:.25s;box-shadow:3px 0 12px #555;overflow:auto}
+#drawer.open{left:0}.drawerHead{background:#1565c0;color:white;padding:22px 18px}
+.drawerHead h2{margin:0 0 5px;font-size:20px}.drawerHead p{margin:0;font-size:12px}
+.menuBtn{display:block;width:100%;padding:17px 18px;border:0;border-bottom:1px solid #ddd;background:#fff;text-align:left;font-size:16px;cursor:pointer}
+.menuBtn.active{background:#dbeafe;color:#1565c0;font-weight:bold;border-left:5px solid #1565c0}
+main{max-width:1000px;margin:auto;padding:15px}.page{display:none}.page.active{display:block}
+.card{background:#fff;border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px #0001}h2{color:#1565c0;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.field{display:flex;flex-direction:column}.full{grid-column:1/-1}
+label{font-weight:bold;font-size:14px;margin-bottom:6px}input,select{padding:11px;border:1px solid #bbb;border-radius:7px;font-size:15px;min-height:42px}
+button.action{border:0;border-radius:7px;padding:11px 16px;margin:5px 5px 0 0;cursor:pointer;font-weight:bold;background:#1565c0;color:#fff}
+button.gray{background:#64748b}button.red{background:#d32f2f}button.orange{background:#f59e0b}
+.tableWrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{border:1px solid #ddd;padding:9px;text-align:left;font-size:13px}th{background:#e8f1ff}
+.result{background:#f8fafc;border:1px solid #ddd;border-radius:8px;padding:12px;margin-top:12px}
+.total{background:#1565c0;color:white;padding:18px;border-radius:9px;text-align:center;margin-top:15px}.total strong{font-size:27px}
+.info{background:#eff6ff;padding:12px;border-left:4px solid #1565c0;margin-bottom:15px;line-height:1.6}
+.warn{background:#fff3e0;padding:12px;border-left:4px solid #f57c00;margin-bottom:15px;line-height:1.6}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<header><button id="menuBtn" type="button">☰</button><div id="title">Sangeeth Solutions</div></header>
+<div id="overlay"></div>
+<aside id="drawer">
+<div class="drawerHead"><h2>Sangeeth Solutions</h2><p>Loan Interest Calculator</p></div>
+<button type="button" class="menuBtn active" data-page="calc" data-title="Interest Calculation">🧮 Interest Calculation</button>
+<button type="button" class="menuBtn" data-page="seasonPage" data-title="Season Settings">📅 Season Settings</button>
+<button type="button" class="menuBtn" data-page="loanPage" data-title="Loan Settings">💰 Loan Settings</button>
+</aside>
+<main>
+<section id="calc" class="page active">
+<div class="card"><h2>Interest Calculation</h2>
+<div class="info">Normal interest = Principal × Annual Rate × Loan Days ÷ 365.<br>
+Penal and Collection charges are calculated separately on Principal for overdue days.<br>
+<b>All calculated interest and charges are rounded to the nearest rupee.</b></div>
+<div class="grid">
+<div class="field"><label>Discussed / Loan Date</label><input id="loanDate" type="date"></div>
+<div class="field"><label>Present / Payment Date</label><input id="payDate" type="date"></div>
+<div class="field"><label>Principal Amount</label><input id="principal" type="number" min="0" step="0.01"></div>
+<div class="field"><label>Loan Type</label><select id="loanSelect"><option value="">Select Loan Type</option></select></div>
+<div class="field full"><label>Season</label><select id="seasonSelect"><option value="">Select Season</option></select></div>
+</div>
+<button class="action" id="calcBtn" type="button">Calculate</button>
+<button class="action gray" id="resetBtn" type="button">Reset</button>
+</div>
+<div class="card" id="resultCard" style="display:none"><h2>Calculation Result</h2><div id="result"></div></div>
+</section>
+
+<section id="seasonPage" class="page">
+<div class="card"><h2>Season Settings</h2>
+<div class="info">Add seasons manually. Start and End dates are stored separately. Due date is used for overdue charge calculation.</div>
+<input id="seasonId" type="hidden">
+<div class="grid">
+<div class="field full"><label>Season Name</label><input id="sName" placeholder="Kharif"></div>
+<div class="field"><label>Season Start Date</label><input id="sStart" type="date"></div>
+<div class="field"><label>Season End Date</label><input id="sEnd" type="date"></div>
+<div class="field full"><label>Repayment Due Date</label><input id="sDue" type="date"></div>
+<div class="field"><label>Penal Charge % Per Overdue Day</label><input id="sPenal" type="number" step="0.01" value="2"></div>
+<div class="field"><label>Collection Charge % Per Overdue Day</label><input id="sCollection" type="number" step="0.01" value="2"></div>
+</div>
+<button class="action" id="saveSeason" type="button">Save Season</button><button class="action gray" id="clearSeason" type="button">Clear</button>
+</div>
+<div class="card"><h2>Saved Seasons</h2><div class="tableWrap"><table><thead><tr><th>Season</th><th>Start</th><th>End</th><th>Due</th><th>Penal</th><th>Collection</th><th>Actions</th></tr></thead><tbody id="seasonTable"></tbody></table></div></div>
+</section>
+
+<section id="loanPage" class="page">
+<div class="card"><h2>Loan Settings</h2><input id="loanId" type="hidden">
+<div class="grid"><div class="field"><label>Loan Type</label><input id="lName" placeholder="Normal Loan"></div>
+<div class="field"><label>Annual Interest Rate %</label><input id="lRate" type="number" step="0.01" placeholder="12"></div></div>
+<button class="action" id="saveLoan" type="button">Save Loan Type</button><button class="action gray" id="clearLoan" type="button">Clear</button>
+</div>
+<div class="card"><h2>Saved Loan Types</h2><div class="tableWrap"><table><thead><tr><th>Loan Type</th><th>Rate</th><th>Actions</th></tr></thead><tbody id="loanTable"></tbody></table></div></div>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+const SKEY="loan_app_seasons_v4",LKEY="loan_app_loans_v4";
+const defaultSeasons=[
+{id:1,name:"Kharif",start:"2026-04-01",end:"2026-10-30",due:"2026-07-31",penal:2,collection:2},
+{id:2,name:"Rabhi",start:"2026-11-01",end:"2027-03-31",due:"2027-02-28",penal:2,collection:2}
+];
+const defaultLoans=[
+{id:1,name:"Seasonal Agriculture Loan",rate:7},
+{id:2,name:"Normal Loan",rate:12},
+{id:3,name:"Long Term Loan",rate:10},
+{id:4,name:"Medium Term Loan",rate:12},
+{id:5,name:"General Term Loan",rate:10}
+];
+function getS(){return JSON.parse(localStorage.getItem(SKEY)||"[]")}
+function getL(){return JSON.parse(localStorage.getItem(LKEY)||"[]")}
+function putS(x){localStorage.setItem(SKEY,JSON.stringify(x))}
+function putL(x){localStorage.setItem(LKEY,JSON.stringify(x))}
+if(!localStorage.getItem(SKEY))putS(defaultSeasons);
+if(!localStorage.getItem(LKEY))putL(defaultLoans);
+
+const drawer=document.getElementById("drawer"),overlay=document.getElementById("overlay"),menu=document.querySelectorAll(".menuBtn");
+document.getElementById("menuBtn").addEventListener("click",function(){drawer.classList.add("open");overlay.classList.add("show")});
+overlay.addEventListener("click",closeMenu);
+function closeMenu(){drawer.classList.remove("open");overlay.classList.remove("show")}
+drawer.addEventListener("click",function(e){
+const b=e.target.closest(".menuBtn");if(!b)return;
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+const page=document.getElementById(b.dataset.page);if(page)page.classList.add("active");
+menu.forEach(x=>x.classList.remove("active"));b.classList.add("active");
+document.getElementById("title").textContent=b.dataset.title;closeMenu();
+});
+
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+document.getElementById("payDate").value=today();
+function fmt(v){if(!v)return "-";const a=v.split("-");return a[2]+"/"+a[1]+"/"+a[0]}
+function money(v){return Number(v||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function days(a,b){const x=new Date(a+"T00:00:00"),y=new Date(b+"T00:00:00");return Math.max(0,Math.round((y-x)/86400000))}
+function roundAmount(v){return Math.round(Number(v||0))}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+
+function renderSeasons(){
+const t=document.getElementById("seasonTable");t.innerHTML="";
+getS().forEach(s=>{
+t.innerHTML+=`<tr><td>${esc(s.name)}</td><td>${fmt(s.start)}</td><td>${fmt(s.end)}</td><td>${fmt(s.due)}</td><td>${s.penal}%/day</td><td>${s.collection}%/day</td><td><button class="action orange editS" data-id="${s.id}" type="button">Edit</button><button class="action red delS" data-id="${s.id}" type="button">Delete</button></td></tr>`;
+});
+document.querySelectorAll(".editS").forEach(b=>b.onclick=()=>editS(b.dataset.id));
+document.querySelectorAll(".delS").forEach(b=>b.onclick=()=>delS(b.dataset.id));
+}
+function editS(id){
+const s=getS().find(x=>String(x.id)===String(id));if(!s)return;
+document.getElementById("seasonId").value=s.id;document.getElementById("sName").value=s.name;
+document.getElementById("sStart").value=s.start;document.getElementById("sEnd").value=s.end;document.getElementById("sDue").value=s.due;
+document.getElementById("sPenal").value=s.penal;document.getElementById("sCollection").value=s.collection;
+}
+function delS(id){if(!confirm("Delete this season?"))return;putS(getS().filter(x=>String(x.id)!==String(id)));renderSeasons();fillSelects()}
+document.getElementById("saveSeason").onclick=function(){
+const name=document.getElementById("sName").value.trim(),start=document.getElementById("sStart").value,end=document.getElementById("sEnd").value,due=document.getElementById("sDue").value;
+if(!name||!start||!end||!due){alert("Enter Season Name, Start Date, End Date and Due Date.");return}
+let a=getS(),id=document.getElementById("seasonId").value;
+const obj={id:id?Number(id):Date.now(),name,start,end,due,penal:Number(document.getElementById("sPenal").value)||0,collection:Number(document.getElementById("sCollection").value)||0};
+if(id)a[a.findIndex(x=>String(x.id)===String(id))]=obj;else a.push(obj);
+putS(a);clearSeason();renderSeasons();fillSelects();alert("Season saved.");
+};
+function clearSeason(){["seasonId","sName","sStart","sEnd","sDue"].forEach(id=>document.getElementById(id).value="");document.getElementById("sPenal").value=2;document.getElementById("sCollection").value=2}
+document.getElementById("clearSeason").onclick=clearSeason;
+
+function renderLoans(){
+const t=document.getElementById("loanTable");t.innerHTML="";
+getL().forEach(l=>{t.innerHTML+=`<tr><td>${esc(l.name)}</td><td>${l.rate}%</td><td><button class="action orange editL" data-id="${l.id}" type="button">Edit</button><button class="action red delL" data-id="${l.id}" type="button">Delete</button></td></tr>`});
+document.querySelectorAll(".editL").forEach(b=>b.onclick=()=>editL(b.dataset.id));
+document.querySelectorAll(".delL").forEach(b=>b.onclick=()=>delL(b.dataset.id));
+}
+function editL(id){const l=getL().find(x=>String(x.id)===String(id));if(!l)return;document.getElementById("loanId").value=l.id;document.getElementById("lName").value=l.name;document.getElementById("lRate").value=l.rate}
+function delL(id){if(!confirm("Delete this loan type?"))return;putL(getL().filter(x=>String(x.id)!==String(id)));renderLoans();fillSelects()}
+document.getElementById("saveLoan").onclick=function(){
+const name=document.getElementById("lName").value.trim(),rate=Number(document.getElementById("lRate").value);
+if(!name||isNaN(rate)){alert("Enter Loan Type and Interest Rate.");return}
+let a=getL(),id=document.getElementById("loanId").value,obj={id:id?Number(id):Date.now(),name,rate};
+if(id)a[a.findIndex(x=>String(x.id)===String(id))]=obj;else a.push(obj);
+putL(a);document.getElementById("clearLoan").click();renderLoans();fillSelects();alert("Loan type saved.");
+};
+document.getElementById("clearLoan").onclick=function(){document.getElementById("loanId").value="";document.getElementById("lName").value="";document.getElementById("lRate").value=""};
+
+function fillSelects(){
+const ss=document.getElementById("seasonSelect"),ls=document.getElementById("loanSelect");
+ss.innerHTML='<option value="">Select Season</option>';ls.innerHTML='<option value="">Select Loan Type</option>';
+getS().forEach(s=>ss.innerHTML+=`<option value="${s.id}">${esc(s.name)} - Due ${fmt(s.due)}</option>`);
+getL().forEach(l=>ls.innerHTML+=`<option value="${l.id}">${esc(l.name)} (${l.rate}%)</option>`);
+}
+
+document.getElementById("calcBtn").onclick=function(){
+const ld=document.getElementById("loanDate").value,pd=document.getElementById("payDate").value,p=Number(document.getElementById("principal").value),lid=document.getElementById("loanSelect").value,sid=document.getElementById("seasonSelect").value;
+if(!ld||!pd||!p||!lid||!sid){alert("Enter Loan Date, Present Date, Principal, Loan Type and Season.");return}
+if(pd<ld){alert("Present Date cannot be before Loan Date.");return}
+const l=getL().find(x=>String(x.id)===String(lid)),s=getS().find(x=>String(x.id)===String(sid));
+if(!l||!s){alert("Selected Loan Type or Season was not found.");return}
+
+const totalDays=days(ld,pd);
+let overdue=0;if(pd>s.due)overdue=days(s.due,pd);
+
+/* Round every interest/charge component to nearest rupee */
+const interest=roundAmount(p*l.rate/100*totalDays/365);
+const penal=roundAmount(p*s.penal/100*overdue);
+const collection=roundAmount(p*s.collection/100*overdue);
+
+/* Total is calculated from the rounded components */
+const total=roundAmount(p+interest+penal+collection);
+
+document.getElementById("resultCard").style.display="block";
+document.getElementById("result").innerHTML=`
+<div class="info"><b>Loan:</b> ${esc(l.name)} (${l.rate}%)<br><b>Season:</b> ${esc(s.name)}<br><b>Loan Date:</b> ${fmt(ld)}<br><b>Present Date:</b> ${fmt(pd)}<br><b>Due Date:</b> ${fmt(s.due)}</div>
+${overdue?`<div class="warn"><b>OVERDUE: ${overdue} days</b><br>Penal ${s.penal}%/day + Collection ${s.collection}%/day</div>`:`<div class="info"><b>No Penal / Collection charges.</b></div>`}
+<div class="result"><b>Principal:</b> ₹${money(p)}</div>
+<div class="result"><b>Loan Days:</b> ${totalDays} days</div>
+<div class="result"><b>Normal Interest:</b> ₹${money(interest)}</div>
+<div class="result"><b>Penal Charge:</b> ₹${money(penal)}</div>
+<div class="result"><b>Collection Charge:</b> ₹${money(collection)}</div>
+<div class="total"><div>TOTAL PAYABLE</div><strong>₹${money(total)}</strong></div>`;
+};
+
+document.getElementById("resetBtn").onclick=function(){
+document.getElementById("loanDate").value="";
+document.getElementById("principal").value="";
+document.getElementById("loanSelect").value="";
+document.getElementById("seasonSelect").value="";
+document.getElementById("payDate").value=today();
+document.getElementById("resultCard").style.display="none";
+};
+
+renderSeasons();renderLoans();fillSelects();
+})();
+</script>
+</body>
+</html>
